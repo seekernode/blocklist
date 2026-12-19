@@ -1,0 +1,27 @@
+#!/bin/sh
+# Builds Block List from this checkout and swaps it into /Applications in
+# place: quits the running copy, replaces it, reopens it. Lists, settings and
+# break history live in ~/Library/Application Support, so they carry over.
+#   scripts/install        release, "Block List"
+#   scripts/install dev    debug build with the debug tools, "Block List Dev"
+# Works from any directory.
+set -eu
+cd "$(dirname "$0")/.."
+case "${1:-prod}" in
+  prod) APP="Block List"; PROFILE=release; FLAGS="" ;;
+  dev) APP="Block List Dev"; PROFILE=debug; FLAGS="--debug --config src-tauri/tauri.dev.conf.json" ;;
+  *) echo "usage: scripts/install [prod|dev]" >&2; exit 2 ;;
+esac
+bun install --frozen-lockfile
+# Build before touching the installed app, so a failed build leaves it running.
+bun tauri build $FLAGS
+osascript -e "quit app \"$APP\"" >/dev/null 2>&1 || true
+for _ in $(seq 1 20); do
+  pgrep -f "$APP.app/Contents/MacOS" >/dev/null || break
+  sleep 0.5
+done
+pkill -f "$APP.app/Contents/MacOS" 2>/dev/null || true
+rm -rf "/Applications/$APP.app"
+ditto "target/$PROFILE/bundle/macos/$APP.app" "/Applications/$APP.app"
+open "/Applications/$APP.app"
+echo "Installed /Applications/$APP.app from $(git rev-parse --abbrev-ref HEAD) at $(git log -1 --format='%h %s')"

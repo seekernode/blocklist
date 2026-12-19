@@ -1,0 +1,16 @@
+#!/bin/sh
+# Drives a running debug build over its local server.
+#   scripts/dbg ipc <channel> [json-args-array]
+#   scripts/dbg enforce <bundle-id> [name]
+set -eu
+# The dev build's identifier (src-tauri/tauri.dev.conf.json); BLOCKLIST_ID overrides.
+DIR="$HOME/Library/Application Support/${BLOCKLIST_ID:-dev.krzna.blocklist.dev}"
+TOKEN=$(cat "$DIR/debug-token")
+PORT=${BLOCKLIST_PORT:-$(lsof -nP -iTCP -sTCP:LISTEN -a -p "$(pgrep -f 'target/debug/blocklist-app|Block List Dev.app/Contents/MacOS' | head -1)" | awk -F: '/LISTEN/{print $2}' | awk '{print $1}' | head -1)}
+case "$1" in
+  ipc) BODY=$(printf '{"channel":"%s","args":%s}' "$2" "${3:-[]}"); ROUTE=ipc ;;
+  enforce) BODY=$(printf '{"bundleId":"%s","name":"%s"}' "$2" "${3:-$2}"); ROUTE=enforce ;;
+  *) echo "usage: dbg ipc|enforce ..." >&2; exit 2 ;;
+esac
+curl -s -X POST -H "x-block-list-token: $TOKEN" -H 'content-type: application/json' --data "$BODY" "http://127.0.0.1:$PORT/debug/$ROUTE"
+echo

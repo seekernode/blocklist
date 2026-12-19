@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs Block List's agent tools against the running app (release by default;
+# BLOCKLIST_ID=dev.krzna.blocklist.dev for the dev build).
+#   scripts/blocklist tools | help <tool> | <tool> [json | key=value ...] | mcp
+set -eu
+exec bun "$(cd "$(dirname "$0")" && pwd)/agent/cli.ts" "$@"

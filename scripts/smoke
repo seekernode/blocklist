@@ -1,0 +1,38 @@
+#!/bin/sh
+# End-to-end check against a running debug build, with a made-up app so no
+# real app is touched: list -> block -> reason pass -> unblocked -> cleanup.
+set -eu
+cd "$(dirname "$0")/.."
+DBG=scripts/dbg
+LOG="$HOME/Library/Logs/${BLOCKLIST_ID:-dev.krzna.blocklist.dev}/blocklist.log"
+APP=dev.krzna.blocklist.smoke$(date +%s)
+PORT=$(lsof -nP -iTCP -sTCP:LISTEN -a -p "$(pgrep -f 'target/debug/blocklist-app|Block List Dev.app/Contents/MacOS' | head -1)" | awk -F: '/LISTEN/{print $2}' | awk '{print $1}' | head -1)
+fail() { echo "FAIL: $*"; exit 1; }
+json() { python3 -I -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
+
+LIST=$($DBG ipc blocklist:run '[{"type":"createList","name":"Smoke test","edits":[{"type":"setMode","mode":"reason"}]}]' | json 'd["ok"]["listId"]')
+trap '$DBG ipc blocklist:run "[{\"type\":\"deleteList\",\"list\":{\"id\":\"$LIST\"}}]" >/dev/null' EXIT
+$DBG ipc blocklist:run "[{\"type\":\"editList\",\"list\":{\"id\":\"$LIST\"},\"edits\":[{\"type\":\"addRule\",\"kind\":\"app\",\"value\":\"$APP\",\"label\":\"Smoke\"},{\"type\":\"setLimit\",\"key\":\"breatheSeconds\",\"value\":0}]}]" | grep -q '"ok"' || fail "add rule"
+echo "ok   list $LIST blocks $APP"
+
+BEFORE=$(grep -c "blocked app" "$LOG" || true)
+$DBG enforce $APP Smoke >/dev/null; sleep 1
+[ "$(grep -c "blocked app" "$LOG")" -gt "$BEFORE" ] || fail "app was not blocked"
+echo "ok   block screen shown"
+
+PAGE=$(curl -s "http://127.0.0.1:$PORT/blocked?app=$APP&name=Smoke")
+echo "$PAGE" | grep -q 'Blocked by “Smoke test”' || fail "block page does not name the list"
+TOKEN=$(echo "$PAGE" | grep -o '"token":"[^"]*"' | cut -d'"' -f4)
+OUT=$(curl -s -X POST -H "x-block-list-token: $TOKEN" -H 'content-type: application/json' \
+  --data "{\"target\":{\"kind\":\"app\",\"value\":\"$APP\",\"name\":\"Smoke\"},\"reason\":\"checking the smoke test end to end\"}" \
+  "http://127.0.0.1:$PORT/intervention/request")
+echo "$OUT" | grep -q '"decision":"allow"' || fail "pass refused: $OUT"
+echo "ok   reason pass granted: $OUT"
+
+BEFORE=$(grep -c "blocked app" "$LOG")
+$DBG enforce $APP Smoke >/dev/null; sleep 1
+[ "$(grep -c "blocked app" "$LOG")" -eq "$BEFORE" ] || fail "blocked despite the pass"
+echo "ok   not blocked during the pass"
+
+$DBG ipc blocklist:run "[{\"type\":\"setListEnabled\",\"list\":{\"id\":\"$LIST\"},\"enabled\":false}]" | grep -q '"ok"' || fail "disable list"
+echo "ok   list disabled; cleaning up"

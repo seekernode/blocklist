@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+src-tauri/gen/
+.DS_Store
+*.log
+.idea/
+
+# Secrets / signing
+.env
+.env.*
+*.pem
+*.p8
+*.p12

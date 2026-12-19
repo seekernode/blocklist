@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" class="no-background">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Heads-up</title>
+    <script>
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
+    <style>
+      /* The card draws its own rounded background; the window stays clear. */
+      html,
+      body,
+      #root {
+        background: transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/heads-up/index.tsx"></script>
+  </body>
+</html>

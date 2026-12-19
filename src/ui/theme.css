@@ -1,0 +1,140 @@
+/* Design tokens for the local component kit: macOS system look, light and dark. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bl-bg: #ffffff;
+  --bl-fg: 0 0 0;
+  --bl-accent: #007aff;
+  --bl-red: #ff3b30;
+  --bl-orange: #ff9500;
+  --bl-yellow: #ffcc00;
+  --bl-green: #28cd41;
+  --bl-blue: #007aff;
+  --bl-purple: #af52de;
+  --bl-magenta: #ff2d55;
+  --bl-window: rgb(255 255 255 / 0.92);
+  --bl-sidebar: rgb(246 246 246 / 0.7);
+  --bl-popover: rgb(250 250 250 / 0.96);
+  color-scheme: light;
+}
+
+.dark {
+  --bl-bg: #1e1e1e;
+  --bl-fg: 255 255 255;
+  --bl-accent: #0a84ff;
+  --bl-red: #ff453a;
+  --bl-orange: #ff9f0a;
+  --bl-yellow: #ffd60a;
+  --bl-green: #32d74b;
+  --bl-blue: #0a84ff;
+  --bl-purple: #bf5af2;
+  --bl-magenta: #ff375f;
+  --bl-window: rgb(30 30 30 / 0.88);
+  --bl-sidebar: rgb(40 40 40 / 0.55);
+  --bl-popover: rgb(40 40 40 / 0.96);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-primary: rgb(var(--bl-fg) / 0.88);
+  --color-secondary: rgb(var(--bl-fg) / 0.6);
+  --color-tertiary: rgb(var(--bl-fg) / 0.4);
+  --color-quaternary: rgb(var(--bl-fg) / 0.25);
+  --color-disabled: rgb(var(--bl-fg) / 0.25);
+  --color-foreground: rgb(var(--bl-fg));
+  --color-foreground-5: rgb(var(--bl-fg) / 0.05);
+  --color-foreground-10: rgb(var(--bl-fg) / 0.1);
+  --color-foreground-20: rgb(var(--bl-fg) / 0.2);
+  --color-foreground-40: rgb(var(--bl-fg) / 0.4);
+  --color-background: var(--bl-bg);
+  --color-window: var(--bl-window);
+  --color-sidebar: var(--bl-sidebar);
+  --color-popover: var(--bl-popover);
+  --color-well: rgb(var(--bl-fg) / 0.045);
+  --color-control: rgb(var(--bl-fg) / 0.08);
+  --color-control-hover: rgb(var(--bl-fg) / 0.12);
+  --color-control-subtle: rgb(var(--bl-fg) / 0.05);
+  --color-separator: rgb(var(--bl-fg) / 0.1);
+  --color-selection: rgb(var(--bl-fg) / 0.08);
+  --color-accent: var(--bl-accent);
+  --color-accent-10: rgb(from var(--bl-accent) r g b / 0.12);
+  --color-accent-20: rgb(from var(--bl-accent) r g b / 0.2);
+
+  --color-support-red: var(--bl-red);
+  --color-support-orange: var(--bl-orange);
+  --color-support-yellow: var(--bl-yellow);
+  --color-support-green: var(--bl-green);
+  --color-support-blue: var(--bl-blue);
+  --color-support-purple: var(--bl-purple);
+  --color-support-magenta: var(--bl-magenta);
+  --color-support-red-10: rgb(from var(--bl-red) r g b / 0.12);
+  --color-support-orange-10: rgb(from var(--bl-orange) r g b / 0.14);
+  --color-support-yellow-10: rgb(from var(--bl-yellow) r g b / 0.16);
+  --color-support-green-10: rgb(from var(--bl-green) r g b / 0.14);
+  --color-support-blue-10: rgb(from var(--bl-blue) r g b / 0.12);
+  --color-support-purple-10: rgb(from var(--bl-purple) r g b / 0.14);
+  --color-support-magenta-10: rgb(from var(--bl-magenta) r g b / 0.12);
+
+  --text-heading1: 22px;
+  --text-heading1--line-height: 28px;
+  --text-heading2: 17px;
+  --text-heading2--line-height: 22px;
+  --text-extra-large: 20px;
+  --text-extra-large--line-height: 25px;
+  --text-large: 15px;
+  --text-large--line-height: 20px;
+  --text-regular: 13px;
+  --text-regular--line-height: 17px;
+  --text-small: 11px;
+  --text-small--line-height: 14px;
+  --text-mini: 10px;
+  --text-mini--line-height: 13px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-primary);
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 17px;
+  }
+  input,
+  textarea,
+  [contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  button {
+    cursor: default;
+  }
+  *:focus-visible {
+    outline: 3px solid rgb(from var(--bl-accent) r g b / 0.5);
+    outline-offset: 0;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+@utility drag-region {
+  -webkit-app-region: drag;
+}
+@utility no-drag {
+  -webkit-app-region: no-drag;
+}
